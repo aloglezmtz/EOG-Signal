@@ -8,7 +8,7 @@ Clasificación de los 10 patrones oculares del lenguaje Blink-to-Speak (Padilla-
 
 | Archivo | Contenido |
 |---|---|
-| `index.html` | Página de GitHub Pages: resultados, laboratorio MLP en el navegador, figuras |
+| `index.html` | Página de GitHub Pages: resultados, proceso completo paso a paso (fases 1 a 5 con tablas y gráficas interactivas), laboratorio MLP en el navegador y galería de las 10 figuras |
 | `dataset_eog.csv`, `dataset_reducido.csv` | Datos (30 y 18 características + `Clase`) |
 | `resultados.json` | Resultados de Python que lee la página |
 | `eog_mlp.py`, `generar_reporte.py`, `requirements.txt` | Código de Python |

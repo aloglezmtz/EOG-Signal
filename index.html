@@ -39,6 +39,17 @@ footer{margin-top:40px;padding:22px 0;background:var(--ink);color:#9fb1c6;font-s
 #err{background:#fbe5de;color:#8a2c10;padding:10px 14px;margin:14px 0;border-radius:4px;display:none}
 @media(max-width:820px){.hero .wrap,.lab{grid-template-columns:1fr}.bar{grid-template-columns:92px 1fr 36px}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}html{scroll-behavior:auto}}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px}.flow a{background:var(--ink);color:#fff;text-decoration:none;padding:7px 12px;border-radius:4px;font-size:14px}.flow a:hover{background:var(--teal)}.flow span{color:var(--mut)}
+.ph{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 22px 18px;margin:22px 0;scroll-margin-top:56px}.ph>h3{font-size:21px;margin:16px 0 4px}.ph h4{margin:20px 0 6px;font-size:16px}.ph p{max-width:80ch}
+.io{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:10px 0 4px}.io div{background:#f3f6f8;border:1px solid var(--line);border-radius:4px;padding:8px 11px;font-size:14px}.io b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.note{border-left:4px solid var(--teal);background:#eef7f7;padding:9px 13px;margin:12px 0;border-radius:0 4px 4px 0;font-size:15px}.note.sig{border-left-color:var(--amber);background:#fdf6e3}.note b.t{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.pfs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin:10px 0}.pf{margin:0;border:1px solid var(--line);border-radius:6px;padding:8px;background:#fff}.pf img{width:100%;display:block}.pf figcaption{font-size:13px;color:var(--mut);padding:6px 2px 0}.pf a{cursor:zoom-in;display:block}
+.mb{display:inline-block;height:9px;background:var(--teal);border-radius:2px;vertical-align:middle;min-width:2px}.mb.o{background:var(--amber)}.mb.r{background:var(--red)}
+.chips.g span{background:#dff2ec;color:#0b5a49}.chips span{font-size:12px}
+.tools{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:8px 0;font-size:14px}.tools select,.tools input[type=range]{padding:4px;border:1px solid var(--line);border-radius:4px;font:inherit}
+.leg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;font-size:12px}.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}.leg span{background:#f3f6f8;border:1px solid var(--line);padding:2px 8px;border-radius:12px}
+.hint{font-size:13px;color:var(--mut);min-height:20px}
+#lb{position:fixed;inset:0;background:rgba(10,18,32,.93);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:50;cursor:zoom-out}#lb.on{display:flex}#lb img{max-width:95vw;max-height:84vh;background:#fff;border-radius:4px}#lb p{color:#fff;margin:12px 0 0;font-size:17px;text-align:center}#lb small{display:block;color:#9fb0c6;font-size:13px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -54,7 +65,7 @@ footer{margin-top:40px;padding:22px 0;background:var(--ink);color:#9fb1c6;font-s
   <div class="bars" id="hBars" aria-label="Recall por clase"></div>
  </div>
 </div></header>
-<nav><div class="wrap"><a href="#resultados">Resultados</a><a href="#lab">Laboratorio</a><a href="#analisis">Análisis crítico</a><a href="#figuras">Figuras</a><a href="#descargas">Descargas y video</a></div></nav>
+<nav><div class="wrap"><a href="#resultados">Resultados</a><a href="#proceso">Proceso completo</a><a href="#lab">Laboratorio</a><a href="#analisis">Análisis crítico</a><a href="#figuras">Figuras</a><a href="#descargas">Descargas y video</a></div></nav>
 <main class="wrap">
 <div id="err"></div>
 <section id="resultados">
@@ -89,6 +100,12 @@ footer{margin-top:40px;padding:22px 0;background:var(--ink);color:#9fb1c6;font-s
    <div class="out" id="out">Pulsa «Entrenar y validar». Las curvas muestran el promedio de los 5 pliegues por época (banda = desviación estándar) para exactitud y pérdida.</div>
   </div>
  </div>
+</section>
+
+<section id="proceso">
+ <h2>Proceso completo, paso a paso</h2>
+ <p class="lead">Aquí está todo lo que se hizo en el proyecto, en el mismo orden que el informe: qué se hizo en cada fase, por qué, con qué datos y qué significa el resultado. Las tablas salen de <code>resultados.json</code> (calculado con Python) y las gráficas con un recuadro «Ampliar» se abren en grande al hacer clic (← → para cambiar de figura).</p>
+ <div id="pbody"></div>
 </section>
 
 <section id="analisis">
@@ -373,7 +390,7 @@ function fill(){const c=R.comparacion,set=(k,v)=>document.querySelectorAll(`[dat
  set("dif",(R.f2_vs_f4.dif_media*100).toFixed(1));set("p",R.f2_vs_f4.p_wilcoxon.toFixed(3));set("ari",R.cluster["29 características"].ari.toFixed(2));
  $("#tCmp tbody").innerHTML=c.map((m,i)=>`<tr class="${i===4||i===5?"hl":""}"><td>${m.modelo}</td><td class="n">${m.n_caracteristicas}</td><td class="n">${f1(m.accuracy*100)} ± ${f1(m.std*100)}</td><td class="n">${m.f1_macro.toFixed(3)}</td></tr>`).join("");
  const h=R.hiper.mejores;$("#tNote").textContent=`Hiperparámetros: capas ${h.hidden_layer_sizes.join("-")}, ${h.activation}, alpha ${h.alpha}, tasa ${h.learning_rate_init}, ${R.hiper.max_iter} iteraciones. Artículo: 83.4 %.`;
- $("#gal").innerHTML=[["fig08_comparacion","Comparación de modelos"],["fig06_curvas_fase2_fase4","Curvas de aprendizaje Fase 2 y 4"],["fig01_longitud_distribuciones","Longitud por clase"],["fig05_correlacion_antes_despues","Correlación antes y después"],["fig07_matrices_confusion","Matrices de confusión"],["fig09_recall_por_clase","Recall por clase"],["fig04_rejilla","Rejilla de hiperparámetros"],["fig10_pca_clases","PCA por clase"]].map(([f,t])=>`<figure><a href="${f}.png"><img loading="lazy" src="${f}.png" alt="${t}"></a><figcaption>${t}</figcaption></figure>`).join("")}
+ $("#gal").innerHTML=[["fig08_comparacion","Comparación de modelos"],["fig06_curvas_fase2_fase4","Curvas de aprendizaje Fase 2 y 4"],["fig01_longitud_distribuciones","Longitud por clase"],["fig02_correlacion_inicial","Correlación inicial (29 car.)"],["fig03_curva_piloto","Curva piloto de iteraciones"],["fig05_correlacion_antes_despues","Correlación antes y después"],["fig07_matrices_confusion","Matrices de confusión"],["fig09_recall_por_clase","Recall por clase"],["fig04_rejilla","Rejilla de hiperparámetros"],["fig10_pca_clases","PCA por clase"]].map(([f,t])=>`<figure><a class="zoom" href="${f}.png"><img loading="lazy" src="${f}.png" alt="${t}"></a><figcaption>${t}</figcaption></figure>`).join("")}
 function selection(){let idx=D.cols.map((_,i)=>i);if($("#noLong").checked)idx=idx.filter(i=>D.cols[i]!=="Longitud");let rem=[];
  if($("#red").checked){const r=reduceCorr(D.X,idx,+$("#thr").value);idx=r.keep;rem=r.rem}
  $("#thrV").textContent=(+$("#thr").value).toFixed(2);$("#feat").innerHTML=`<b>${idx.length}</b> características${rem.length?` (se eliminaron ${rem.length})`:""}`+(rem.length?`<div class="chips">${rem.map(([j,r])=>`<span>${D.cols[j].replace("SC_","")} (r=${r.toFixed(2)})</span>`).join("")}</div>`:"");return idx}
@@ -422,6 +439,122 @@ async function compare(){if(!D){$("#out").textContent="Aún no hay datos cargado
   const d=mean(H4.va[E-1])*100-mean(H2.va[E-1])*100;
   $("#out").innerHTML="<b>Fase 2</b> · "+summary(H2,E,nl.length)+"<br><br><b>Fase 4</b> · "+summary(H4,E,red.length)+"<br><br>Diferencia Fase 4 − Fase 2: <b>"+(d>=0?"+":"")+f1(d)+" puntos</b>."+(red.length===nl.length?" (El CSV ya no tiene pares con |r| mayor al umbral, así que ambas fases usan las mismas características.)":"")}
  catch(e){$("#out").textContent="Error al entrenar: "+e.message}finally{busy(false)}}
+function lightbox(){const L=$("#lb");let A=[],k=0;
+ const show=i=>{k=(i+A.length)%A.length;$("#lbi").src=A[k].getAttribute("href");const fc=A[k].parentElement.querySelector("figcaption");$("#lbt").textContent=(k+1)+" / "+A.length+" · "+(fc?fc.textContent:"");L.classList.add("on")};
+ document.querySelectorAll("a.zoom").forEach(a=>a.onclick=e=>{e.preventDefault();A=[...a.closest("section").querySelectorAll("a.zoom")];show(A.indexOf(a))});L.onclick=()=>L.classList.remove("on");
+ document.addEventListener("keydown",e=>{if(!L.classList.contains("on"))return;if(e.key==="Escape")L.classList.remove("on");if(e.key==="ArrowRight")show(k+1);if(e.key==="ArrowLeft")show(k-1)})}
+const FIG="",sn=t=>t.replace(/^SC_/,"").replace(/_/g," "),PAL=["#1f77b4","#ff7f0e","#2ca02c","#d62728","#9467bd","#8c564b","#e377c2","#7f7f7f","#bcbd22","#17becf"];
+const figH=(f,t)=>`<figure class="pf"><a class="zoom" href="${FIG}${f}.png"><img loading="lazy" src="${FIG}${f}.png" alt="${t}"></a><figcaption>${t} · clic para ampliar</figcaption></figure>`;
+const note=(t,b,c)=>`<div class="note ${c||""}"><b class="t">${t}</b>${b}</div>`;
+function proceso(){const cls=R.cm.clases,H=R.hiper,C=R.corr,cmp=R.comparacion,pc=x=>(x*100).toFixed(1);
+ const lrows=Object.keys(R.longitud).map(k=>{const[a,m,b]=R.longitud[k];return`<tr><td>${cls[k-1]}</td><td class="n">${a}</td><td class="n">${m}</td><td class="n">${b}</td><td style="width:34%"><span class="mb ${(k==3||k==10)?"o":""}" style="width:${m/3000*100}%"></span></td></tr>`}).join("");
+ const G=H.grid.slice().sort((a,b)=>b.acc_media-a.acc_media),gr=(L,o)=>L.map((g,i)=>`<tr${i+o===0?' class="hl"':""}><td class="n">${i+o+1}</td><td>${g.capas}</td><td>${g.activacion}</td><td class="n">${g.alpha}</td><td class="n">${g.lr}</td><td class="n">${pc(g.acc_media)} ± ${pc(g.acc_std)}</td><td style="width:26%"><span class="mb" style="width:${g.acc_media/.6*100}%"></span></td></tr>`).join(""),
+  gh="<thead><tr><th class=\"n\">#</th><th>Capas ocultas</th><th>Activación</th><th class=\"n\">alpha</th><th class=\"n\">Tasa</th><th class=\"n\">Exactitud CV-5 (%)</th><th></th></tr></thead>";
+ const pr=C.pares.slice().sort((a,b)=>Math.abs(b[2])-Math.abs(a[2])).map(p=>`<tr><td>${sn(p[0])}</td><td>${sn(p[1])}</td><td class="n">${Math.abs(p[2]).toFixed(3)}</td></tr>`).join("");
+ const el=C.eliminadas.map((e,i)=>`<tr><td class="n">${i+1}</td><td>${sn(e.quitada)}</td><td>${sn(e.par)}</td><td class="n">${Math.abs(e.r).toFixed(3)}</td></tr>`).join("");
+ const rc=R.recall_clase,rrows=cls.map((n,i)=>`<tr><td>${n}</td>${["articulo","arbol_con_long","mlp_f2","mlp_f4"].map((k,j)=>`<td class="n">${rc[k][i].toFixed(1)}</td>`).join("")}<td style="width:24%"><span class="mb" style="width:${rc.mlp_f2[i]}%"></span><br><span class="mb o" style="width:${rc.mlp_f4[i]}%"></span></td></tr>`).join("");
+ const cl=R.cluster,kk=k=>`<tr><td>${k}</td><td class="n">${cl[k].ari.toFixed(2)}</td><td class="n">${cl[k].nmi.toFixed(2)}</td><td class="n">${cl[k].silueta_clases.toFixed(2)}</td></tr>`;
+ $("#pbody").innerHTML=`
+<div class="flow"><a href="#f0">Datos</a><span>→</span><a href="#f1">1 · Preprocesar</a><span>→</span><a href="#f2">2 · MLP con 29</a><span>→</span><a href="#f3">3 · Correlación</a><span>→</span><a href="#f4">4 · MLP con 18</a><span>→</span><a href="#f5">5 · Análisis</a></div>
+
+<article class="ph" id="f0"><h3>Punto de partida: los datos y la pregunta</h3>
+ <p>El dataset del artículo de Padilla-Becerra et al. (2024) tiene <b>${R.dataset.n} registros</b> de señales EOG, <b>20 por clase</b>, de 10 mensajes del lenguaje Blink-to-Speak, con <b>${R.dataset.n_feat_total} características</b> estadísticas (media, varianza, desviación estándar, número y distancia de picos, diferencia máxima–mínima, calculadas en tres canales y en su suma y producto, más la longitud) y la clase. No hay datos faltantes. El archivo original venía como un PDF exportado de Google Sheets; se reconstruyó con <i>pdfplumber</i> y, como verificación, un árbol de decisión con el protocolo del artículo dio <b>${pc(cmp[0].accuracy)} %</b> frente al 83.4 % publicado.</p>
+ ${note("Pregunta del proyecto","Si se quita la longitud del registro, ¿siguen siendo identificables los diez patrones? ¿Y qué pasa al eliminar las características muy correlacionadas?")}</article>
+
+<article class="ph" id="f1"><h3>Fase 1 · Preprocesamiento y exploración</h3>
+ <div class="io"><div><b>Entra</b>30 características + Clase</div><div><b>Qué se hace</b>Quitar «Longitud», estandarizar (z-score) y explorar</div><div><b>Sale</b>29 características estandarizadas dentro de cada pliegue</div></div>
+ <h4>1.1 Por qué se quita la longitud</h4>
+ <p>La longitud es el número de muestras de cada registro. Como los participantes hacían un movimiento por segundo, <b>cuatro parpadeos duran más que uno</b>: la longitud mide el protocolo, no el movimiento ocular. En la tabla se ve cómo separa por bloques las clases 3 y 10 (resaltadas). Un árbol que usa <b>solo la longitud</b> ya alcanza <b>${pc(R.acc_solo_longitud)} %</b> con diez clases (el azar es 10 %).</p>
+ <div class="scroll"><table><thead><tr><th>Clase (mensaje)</th><th class="n">Mín.</th><th class="n">Mediana</th><th class="n">Máx.</th><th>Mediana (muestras)</th></tr></thead><tbody>${lrows}</tbody></table></div>
+ <div class="pfs">${figH("fig01_longitud_distribuciones","Figura 1 · Longitud por clase y características más asimétricas")}</div>
+ <h4>1.2 Estandarización z-score</h4>
+ <p>Cada característica se transforma con z = (x − media) / desviación estándar. La media y la desviación se calculan <b>solo con los datos de entrenamiento de cada pliegue</b>, para no filtrar información del conjunto de prueba. El MLP lo necesita porque es sensible a la escala. Aun así hay outliers extremos (productos de canales con valores de hasta 1023) que el z-score no corrige.</p>
+ <h4>1.3 Correlación inicial: explora la matriz</h4>
+ <p>Cada celda es la correlación de Pearson entre dos características (rojo = positiva, azul = negativa). Mueve el umbral y mira cuántos pares lo superan; pasa el cursor sobre una celda para leer el par. Con 0.80 son <b>${C.n_pares} pares</b>.</p>
+ <div class="tools"><label>Umbral |r|: <b id="hv">0.80</b> <input type="range" id="hthr" min="0.5" max="0.99" step="0.01" value="0.8"></label><span id="hcount"></span></div>
+ <canvas id="hm" width="640" height="640" aria-label="Matriz de correlación de las 29 características"></canvas><div class="hint" id="hinfo">Pasa el cursor sobre la matriz.</div>
+ <div class="pfs">${figH("fig02_correlacion_inicial","Figura 2 · Matriz de correlación inicial (29 características)")}</div>
+ ${note("Qué significa","Los bloques rojos son sobre todo varianza, desviación estándar y diferencia máxima–mínima de un mismo canal: miden casi lo mismo. Eso es lo que la Fase 3 intentará reducir.","sig")}</article>
+
+<article class="ph" id="f2"><h3>Fase 2 · MLP con las 29 características</h3>
+ <div class="io"><div><b>Entra</b>29 características estandarizadas</div><div><b>Qué se hace</b>Elegir iteraciones, buscar hiperparámetros y evaluar con CV 5 × 10</div><div><b>Sale</b>MLP de referencia: <span data-k="f2"></span> % de exactitud</div></div>
+ <h4>2.1 ¿Cuántas iteraciones? La curva piloto</h4>
+ <p>Con una configuración piloto (${H.piloto.hidden_layer_sizes.join(", ")} neuronas, ${H.piloto.activation}, alpha ${H.piloto.alpha}, tasa ${H.piloto.learning_rate_init}) se registró por época la exactitud y la pérdida, en entrenamiento y en validación. La exactitud de validación suavizada queda a 0.5 puntos de su máximo en la <b>época ${H.epoca_meseta}</b>; se redondeó hacia arriba a <b>${H.max_iter} iteraciones</b> y se usa igual en todos los modelos.</p>
+ <div class="pfs">${figH("fig03_curva_piloto","Figura 3 · Curva de aprendizaje piloto")}</div>
+ ${note("Cómo leerla","Entrenamiento cerca de 95 % y validación cerca de 55 %: esa brecha es sobreajuste por tener pocas muestras (160 de entrenamiento por pliegue). Mientras la pérdida de entrenamiento baja, la de validación sube a partir de ~65 épocas.","sig")}
+ <h4>2.2 Rejilla de hiperparámetros (32 configuraciones)</h4>
+ <p>Se probaron las arquitecturas (32), (64), (64, 32) y (128, 64), las activaciones ReLU y tanh, alpha de 1e-4 y 1e-2, y tasas de aprendizaje de 1e-3 y 1e-2, con validación cruzada de 5 pliegues. Se eligió la mejor exactitud media: <b>(${H.mejores.hidden_layer_sizes.join(", ")}), ${H.mejores.activation}, alpha ${H.mejores.alpha}, tasa ${H.mejores.learning_rate_init}</b>. Estos valores quedan <b>congelados</b> para la Fase 4.</p>
+ <div class="scroll"><table>${gh}<tbody>${gr(G.slice(0,8),0)}</tbody></table></div>
+ <details><summary>Ver las 32 configuraciones</summary><div class="scroll"><table>${gh}<tbody>${gr(G,0)}</tbody></table></div></details>
+ <div class="pfs">${figH("fig04_rejilla","Figura 4 · Las doce mejores configuraciones")}</div>
+ ${note("Qué significa","Las diferencias entre las primeras configuraciones son menores que la desviación entre pliegues, así que ninguna es claramente superior. alpha 1e-4 y 1e-2 dieron resultados idénticos: con z-score y 160 muestras la penalización L2 es despreciable en ese rango.","sig")}
+ <h4>2.3 Evaluación final</h4>
+ <p>Con esos hiperparámetros se repitió la validación cruzada de 5 pliegues <b>10 veces con semillas distintas</b> (igual que el artículo): <b>${pc(cmp[4].accuracy)} % ± ${pc(cmp[4].std)}</b> de exactitud, F1 macro ${cmp[4].f1_macro.toFixed(3)}.</p></article>
+
+<article class="ph" id="f3"><h3>Fase 3 · Correlación y reducción de características</h3>
+ <div class="io"><div><b>Entra</b>29 características</div><div><b>Qué se hace</b>Hallar pares con |r| > ${C.umbral} y eliminar la característica más redundante de cada par</div><div><b>Sale</b>${C.conservadas.length} características conservadas</div></div>
+ <p><b>Criterio:</b> mientras exista un par con |r| > ${C.umbral}, se toma el par con mayor |r| y se descarta la característica con mayor correlación media con las demás (la más redundante). Se encontraron <b>${C.n_pares} pares</b>; se eliminaron <b>${C.eliminadas.length}</b> y se conservaron <b>${C.conservadas.length}</b>. Con correlación de rangos (Spearman) se habrían conservado ${R.n_conservadas_spearman}, un resultado parecido, así que la redundancia no se debe solo a los outliers.</p>
+ <div class="pfs" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))"><div><h4>Los ${C.n_pares} pares con |r| > ${C.umbral}</h4><div class="scroll"><table><thead><tr><th>Característica A</th><th>Característica B</th><th class="n">|r|</th></tr></thead><tbody>${pr}</tbody></table></div></div>
+ <div><h4>Las ${C.eliminadas.length} eliminadas, en orden</h4><div class="scroll"><table><thead><tr><th class="n">#</th><th>Se elimina</th><th>Por redundante con</th><th class="n">|r|</th></tr></thead><tbody>${el}</tbody></table></div></div></div>
+ <h4>Las ${C.conservadas.length} que se conservan</h4><div class="chips g">${C.conservadas.map(n=>`<span>${sn(n)}</span>`).join("")}</div>
+ <div class="pfs">${figH("fig05_correlacion_antes_despues","Figura 5 · Matriz de correlación antes y después")}</div>
+ ${note("Qué significa","Tras la reducción ya no queda ningún par con |r| > 0.8. No hace falta volver a estandarizar porque el z-score se calcula dentro de cada pliegue sobre las columnas restantes.","sig")}</article>
+
+<article class="ph" id="f4"><h3>Fase 4 · MLP con el dataset reducido</h3>
+ <div class="io"><div><b>Entra</b>${C.conservadas.length} características</div><div><b>Qué se hace</b>Repetir el MLP con los mismos hiperparámetros e iteraciones de la Fase 2</div><div><b>Sale</b>Comparación Fase 2 contra Fase 4</div></div>
+ <div class="scroll"><table><thead><tr><th>Modelo</th><th class="n">Car.</th><th class="n">Exactitud (%)</th><th class="n">F1 macro</th></tr></thead><tbody><tr><td>MLP Fase 2 (sin longitud)</td><td class="n">29</td><td class="n">${pc(cmp[4].accuracy)} ± ${pc(cmp[4].std)}</td><td class="n">${cmp[4].f1_macro.toFixed(3)}</td></tr><tr class="hl"><td>MLP Fase 4 (reducido)</td><td class="n">${C.conservadas.length}</td><td class="n">${pc(cmp[5].accuracy)} ± ${pc(cmp[5].std)}</td><td class="n">${cmp[5].f1_macro.toFixed(3)}</td></tr></tbody></table></div>
+ <p>La diferencia es de <b data-k="dif"></b> puntos y la prueba de Wilcoxon sobre las ${R.f2_vs_f4.reps} repeticiones da <b>p = <span data-k="p"></span></b>: el empeoramiento no es ruido.</p>
+ <div class="pfs">${figH("fig06_curvas_fase2_fase4","Figura 6 · Curvas de aprendizaje, Fase 2 y Fase 4")}${figH("fig07_matrices_confusion","Figura 7 · Matrices de confusión promedio")}</div>
+ ${note("Qué significa","Quitar variables correlacionadas empeoró la clasificación. Una correlación lineal alta no implica información redundante para un clasificador no lineal, y las variables eliminadas (varianza y desviación estándar) miden amplitud, que aporta información complementaria. En ambas fases la exactitud de validación se aplana desde la época ~50 y la pérdida de validación sube hacia la ~65: un paro temprano sería una mejora posible.","sig")}</article>
+
+<article class="ph" id="f5"><h3>Fase 5 · Comparación, separabilidad y análisis crítico</h3>
+ <div class="io"><div><b>Entra</b>Resultados de las fases 2 y 4 + árbol del artículo</div><div><b>Qué se hace</b>Comparar con el artículo, exactitud por clase, K-means y PCA</div><div><b>Sale</b>Respuestas a las cinco preguntas</div></div>
+ <h4>5.1 Comparación con el artículo</h4>
+ <div class="pfs">${figH("fig08_comparacion","Figura 8 · Exactitud por modelo y conjunto de características (línea punteada: 83.4 % del artículo)")}</div>
+ <p>Solo los modelos que usan la longitud se acercan al 83.4 %: el árbol con longitud (${pc(cmp[0].accuracy)} %) y el MLP con longitud (${pc(cmp[3].accuracy)} %). Sin ella, el mejor modelo llega a ${pc(cmp[4].accuracy)} %.</p>
+ <h4>5.2 Recall por clase (porcentaje de cada patrón que se reconoce)</h4>
+ <div class="scroll"><table><thead><tr><th>Clase</th><th class="n">Artículo (árbol, con longitud)</th><th class="n">Árbol replicado</th><th class="n">MLP Fase 2</th><th class="n">MLP Fase 4</th><th>Fase 2 <span class="mb"></span> · Fase 4 <span class="mb o"></span></th></tr></thead><tbody>${rrows}</tbody></table></div>
+ <div class="pfs">${figH("fig09_recall_por_clase","Figura 9 · Recall por patrón en los cuatro modelos")}</div>
+ ${note("Qué significa","Las clases 3 («Quiero dormir») y 10 («Peligro») son perfectas en el artículo (100 %) y son las que más caen sin la longitud (44 % y 30 %). «Sí» queda en 20 %. Para un mensaje crítico como «Peligro», una exactitud así no es suficiente.","sig")}
+ <h4>5.3 K-means (k = 10): ¿forman grupos naturales las clases?</h4>
+ <p>Para contrastar con un método no supervisado se agruparon los registros con K-means sobre las variables estandarizadas y se compararon con las clases reales.</p>
+ <div class="scroll"><table><thead><tr><th>Características</th><th class="n">Índice de Rand ajustado</th><th class="n">Información mutua normalizada</th><th class="n">Silueta (clases reales)</th></tr></thead><tbody>${kk("29 características")}${kk("18 características")}</tbody></table></div>
+ ${note("Cómo leerlo","Un Rand ajustado cercano a 0 es azar y cercano a 1 es coincidencia perfecta; la silueta negativa indica que las clases reales no forman nubes compactas y separadas.")}
+ <h4>5.4 PCA interactivo: los 200 registros en dos dimensiones</h4>
+ <div class="tools"><label>Características <select id="pcaSel"><option>29 características</option><option>18 características</option></select></label><label>Resaltar <select id="pcaHl"><option value="0">Todas las clases</option>${cls.map((n,i)=>`<option value="${i+1}">${n}</option>`).join("")}</select></label><label><input type="checkbox" id="pcaZoom"> Acercar a la nube principal (oculta outliers)</label></div>
+ <canvas id="pca" width="720" height="440" aria-label="Proyección PCA coloreada por clase"></canvas>
+ <div class="leg">${cls.map((n,i)=>`<span><i style="background:${PAL[i]}"></i>${n}</span>`).join("")}</div><div class="hint" id="pcaInfo"></div>
+ <div class="pfs">${figH("fig10_pca_clases","Figura 10 · Proyección PCA por clase")}</div>
+ ${note("Qué significa","Las dos primeras componentes explican poca varianza y los outliers dominan la escala; las clases se traslapan. K-means y PCA coinciden con el MLP: sin la longitud los diez patrones solo son parcialmente separables.","sig")}
+ <h4>5.5 Respuestas al análisis crítico</h4><p>Las cinco preguntas (¿identificables sin longitud?, ¿qué aportaron las características?, ¿la reducción mejoró o empeoró?, limitaciones del artículo y calidad del dataset) están respondidas más abajo, en la sección <a href="#analisis">Análisis crítico</a>.</p></article>`;
+ // ---- mapa de calor interactivo ----
+ const hm=$("#hm"),hx=hm.getContext("2d"),N=C.nombres,n=N.length,L0=150,cs=(hm.width-L0-6)/n;let M=C.matriz;
+ {const ix=N.map(m=>D.cols.indexOf(m));if(D&&ix.every(i=>i>=0)){const Xs=D.X,m=Xs.length,mu=ix.map(i=>Xs.reduce((t,r)=>t+r[i],0)/m),sd=ix.map((i,a)=>Math.sqrt(Xs.reduce((t,r)=>t+(r[i]-mu[a])**2,0)/m));
+  M=ix.map((i,a)=>ix.map((j,b)=>Xs.reduce((t,r)=>t+(r[i]-mu[a])*(r[j]-mu[b]),0)/m/(sd[a]*sd[b])))}}
+ const col=r=>{const a=Math.min(1,Math.abs(r)),f=v=>Math.round(255-(255-v)*a);return r>=0?`rgb(${f(178)},${f(24)},${f(43)})`:`rgb(${f(33)},${f(102)},${f(172)})`};
+ function heat(){const t=+$("#hthr").value;$("#hv").textContent=t.toFixed(2);hx.fillStyle="#fff";hx.fillRect(0,0,hm.width,hm.height);let cnt=0;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){hx.fillStyle=col(M[i][j]);hx.fillRect(L0+j*cs,L0+i*cs,cs,cs);if(i!==j&&Math.abs(M[i][j])>t){hx.strokeStyle="#14213d";hx.lineWidth=1.6;hx.strokeRect(L0+j*cs+.8,L0+i*cs+.8,cs-1.6,cs-1.6);if(i<j)cnt++}}
+  hx.fillStyle="#26364e";hx.font="10px system-ui,sans-serif";hx.textAlign="right";N.forEach((m,i)=>hx.fillText(sn(m),L0-4,L0+i*cs+cs/2+3));
+  hx.textAlign="left";N.forEach((m,j)=>{hx.save();hx.translate(L0+j*cs+cs/2+3,L0-4);hx.rotate(-Math.PI/2);hx.fillText(sn(m),0,0);hx.restore()});
+  $("#hcount").innerHTML="<b>"+cnt+"</b> pares con |r| > "+t.toFixed(2)+" (recuadrados)"}
+ $("#hthr").oninput=heat;heat();
+ hm.onmousemove=e=>{const r=hm.getBoundingClientRect(),k=hm.width/r.width;const jj=Math.floor(((e.clientX-r.left)*k-L0)/cs),ii=Math.floor(((e.clientY-r.top)*k-L0)/cs);
+  $("#hinfo").textContent=(ii>=0&&jj>=0&&ii<n&&jj<n)?sn(N[ii])+"  ×  "+sn(N[jj])+":  r = "+M[ii][jj].toFixed(2):"Pasa el cursor sobre la matriz."};
+ // ---- PCA interactivo ----
+ const pcv=$("#pca"),px=pcv.getContext("2d");
+ function pca(){const k=$("#pcaSel").value,Z=$("#pcaZoom").checked,hl=+$("#pcaHl").value,d=R.pca[k],cc=R.pca.clase,W=pcv.width,Hh=pcv.height,m={l:52,r:14,t:12,b:40};
+  const q=(a,p)=>{const v=[...a].sort((u,w)=>u-w);return v[Math.floor(p*(v.length-1))]};
+  let x0=Math.min(...d.x),x1=Math.max(...d.x),y0=Math.min(...d.y),y1=Math.max(...d.y);if(Z){x0=q(d.x,.03);x1=q(d.x,.97);y0=q(d.y,.03);y1=q(d.y,.97)}
+  const dx=(x1-x0)*.06,dy=(y1-y0)*.06;x0-=dx;x1+=dx;y0-=dy;y1+=dy;
+  const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>Hh-m.b-(v-y0)/(y1-y0)*(Hh-m.t-m.b);
+  px.fillStyle="#fff";px.fillRect(0,0,W,Hh);px.font="12px system-ui,sans-serif";px.strokeStyle="#e8edf2";px.fillStyle="#55657a";px.lineWidth=1;
+  for(let i=0;i<=5;i++){const vx=x0+(x1-x0)*i/5,vy=y0+(y1-y0)*i/5;px.beginPath();px.moveTo(X(vx),m.t);px.lineTo(X(vx),Hh-m.b);px.stroke();px.beginPath();px.moveTo(m.l,Y(vy));px.lineTo(W-m.r,Y(vy));px.stroke();px.textAlign="center";px.fillText(vx.toFixed(1),X(vx),Hh-m.b+16);px.textAlign="right";px.fillText(vy.toFixed(1),m.l-6,Y(vy)+4)}
+  px.textAlign="center";px.fillText("PC1 ("+(d.var[0]*100).toFixed(0)+" % de la varianza)",(m.l+W-m.r)/2,Hh-6);px.save();px.translate(13,(m.t+Hh-m.b)/2);px.rotate(-Math.PI/2);px.fillText("PC2 ("+(d.var[1]*100).toFixed(0)+" %)",0,0);px.restore();
+  let hid=0;const order=d.x.map((_,i)=>i).sort((a,b)=>(cc[a]===hl)-(cc[b]===hl));
+  order.forEach(i=>{const a=X(d.x[i]),b=Y(d.y[i]);if(a<m.l||a>W-m.r||b<m.t||b>Hh-m.b){hid++;return}const on=!hl||cc[i]===hl;px.globalAlpha=on?.85:.1;px.fillStyle=PAL[cc[i]-1];px.beginPath();px.arc(a,b,on&&hl?5.5:4,0,6.3);px.fill();if(on&&hl){px.strokeStyle="#14213d";px.lineWidth=1;px.stroke()}});px.globalAlpha=1;
+  px.strokeStyle="#14213d";px.lineWidth=1.3;px.beginPath();px.moveTo(m.l,m.t);px.lineTo(m.l,Hh-m.b);px.lineTo(W-m.r,Hh-m.b);px.stroke();
+  $("#pcaInfo").textContent="Varianza explicada por las dos componentes: "+((d.var[0]+d.var[1])*100).toFixed(0)+" %."+(hid?" ("+hid+" registros fuera de la vista; desmarca «Acercar» para verlos)":"")}
+ ["pcaSel","pcaHl","pcaZoom"].forEach(id=>$("#"+id).onchange=pca);pca()}
 async function load(){let r,c;
  try{const a=await fetch("resultados.json"),b=await fetch("dataset_eog.csv");if(!a.ok||!b.ok)throw 0;r=await a.json();c=await b.text()}
  catch(e){r=JSON.parse($("#emb-json").textContent);c=$("#emb-csv").textContent}
@@ -432,8 +565,9 @@ async function init(){
    $("#out").textContent="Archivo cargado: "+f.name+" · "+d.y.length+" registros · "+d.cols.length+" características. Pulsa «Entrenar y validar»."}
   catch(err){$("#out").textContent="No se pudo leer «"+f.name+"»: "+err.message}};
  try{await load()}catch(e){const m=$("#err");m.style.display="block";m.textContent="No se pudieron cargar los datos: "+e.message;return}
- hero(1);$("#t1").onclick=()=>hero(1);$("#t2").onclick=()=>hero(0);matrix("f2");$("#c1").onclick=()=>matrix("f2");$("#c2").onclick=()=>matrix("f4");fill();selection()}
+ hero(1);$("#t1").onclick=()=>hero(1);$("#t2").onclick=()=>hero(0);matrix("f2");$("#c1").onclick=()=>matrix("f2");$("#c2").onclick=()=>matrix("f4");proceso();fill();lightbox();selection()}
 if(typeof document!=="undefined")init();
 </script>
+<div id="lb" role="dialog" aria-label="Figura ampliada"><img id="lbi" alt=""><p><span id="lbt"></span><small>← → cambian de figura · clic o Esc para cerrar</small></p></div>
 </body>
 </html>
