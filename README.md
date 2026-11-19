@@ -2,67 +2,38 @@
 
 **Alondra Goretti González Martínez (218534681)** y **Emiliano Barraza Cervantes (219425754)** · Profesor Emilio Barajas González
 
-Clasificación/agrupamiento de los 10 patrones oculares del lenguaje Blink-to-Speak (Padilla-Becerra et al., 2024) con un MLP, **sin la característica `Longitud`**, antes y después de reducir características con |r| > 0.8, y comparación con el árbol de decisión del artículo.
+Clasificación de los 10 patrones oculares del lenguaje Blink-to-Speak (Padilla-Becerra et al., 2024) con un MLP **sin la característica `Longitud`**, antes y después de reducir por correlación (|r| > 0.8), y comparación con el árbol de decisión del artículo (CV 5 pliegues × 10: árbol con longitud 82.5 %, MLP sin longitud 54.1 %, MLP reducido 45.9 %).
 
-## Resultados (CV 5 pliegues × 10)
+## Archivos (todos en la raíz, sin carpetas)
 
-| Modelo | Car. | Exactitud |
-|---|---|---|
-| Árbol con longitud (réplica del artículo, 83.4 %) | 30 | 82.5 % |
-| MLP con longitud | 30 | 76.9 % |
-| **MLP Fase 2: sin longitud** | 29 | **54.1 %** |
-| **MLP Fase 4: reducido por correlación** | 18 | **45.9 %** |
-
-## Estructura
-
-```
-eog_mlp.py            # Fases 1-5: preprocesa, entrena, grafica, exporta
-generar_reporte.py    # genera reporte/Reporte_Proyecto_Final_EOG_MLP.pdf
-data/                 # dataset_eog.csv (completo) y dataset_reducido.csv
-resultados/           # CSV de métricas, rejilla, características eliminadas
-figs/                 # figuras del reporte
-reporte/              # PDF del reporte
-docs/                 # sitio de GitHub Pages (index.html + datos + figuras)
-.github/workflows/    # pages.yml (publica docs/) y resultados.yml (regenera con Python)
-index.html            # redirige a docs/ (por si publicas desde la raíz)
-guion_video.md        # guion para el video de 10+ minutos
-```
-
-## Ejecutar
-
-```bash
-pip install -r requirements.txt
-python eog_mlp.py            # completo (~2 min)
-python eog_mlp.py --rapido   # prueba rápida
-python generar_reporte.py    # regenera el PDF
-python -m http.server --directory docs   # ver la página en http://localhost:8000
-```
-
-`python eog_mlp.py --csv otro.csv` acepta otro CSV con las mismas columnas (última columna `Clase`).
+| Archivo | Contenido |
+|---|---|
+| `index.html` | Página de GitHub Pages: resultados, laboratorio MLP en el navegador, figuras |
+| `dataset_eog.csv`, `dataset_reducido.csv` | Datos (30 y 18 características + `Clase`) |
+| `resultados.json` | Resultados de Python que lee la página |
+| `eog_mlp.py`, `generar_reporte.py`, `requirements.txt` | Código de Python |
+| `fig01…fig10*.png`, demás `*.csv` | Figuras y tablas de resultados |
+| `Reporte_Proyecto_Final_EOG_MLP.pdf` | Reporte |
+| `guion_video.md` | Guion del video |
 
 ## Publicar en GitHub Pages
 
-La página está en `docs/` (HTML + CSV + JSON + figuras + PDF) y ya incluye todo lo necesario; no hay que compilar nada.
+1. Sube **todos** los archivos a la raíz del repositorio (incluido `.nojekyll`).
+2. **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch `main`, carpeta `/ (root)` → Save.**
+3. Espera 1–2 minutos y abre `https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/` (recarga con Ctrl+F5).
 
-1. Crea un repositorio nuevo en GitHub (público) y sube **todo** el contenido de esta carpeta, incluidos los archivos ocultos `.github/` y `.nojekyll`:
-   ```bash
-   git init -b main
-   git add -A
-   git commit -m "Proyecto final EOG MLP"
-   git remote add origin https://github.com/TU-USUARIO/NOMBRE-DEL-REPO.git
-   git push -u origin main
-   ```
-2. En GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**. El flujo `pages.yml` publica `docs/` en cada `push` a `main` (pestaña *Actions* para ver el avance, 1–2 min).
-3. La página queda en `https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/`.
+## Ejecutar Python en tu equipo
 
-Alternativa sin Actions: **Source: Deploy from a branch**, rama `main` y carpeta `/docs` (o `/ (root)`: el `index.html` de la raíz redirige a `docs/`).
+`eog_mlp.py` espera la estructura con carpetas del proyecto (`data/`, `figs/`, `resultados/`, `docs/`); para correrlo usa el ZIP con carpetas (`eog-blink-to-speak-mlp.zip`):
 
-Si la página sale en blanco o con 404: confirma que `docs/index.html` esté en el repositorio, que el repo sea público y espera un par de minutos tras el primer despliegue.
+```bash
+pip install -r requirements.txt
+python eog_mlp.py          # unos 2 min
+python generar_reporte.py  # regenera el PDF
+```
 
-GitHub Pages solo sirve archivos estáticos, así que Python no corre ahí: la página muestra los resultados precalculados por `eog_mlp.py` y entrena un MLP en JavaScript en el navegador (laboratorio). El flujo `resultados.yml` vuelve a ejecutar Python en GitHub (*Actions → Regenerar resultados → Run workflow*).
+## Laboratorio de la página
 
-**Video:** al terminar, edita `docs/index.html` (busca `id="vid"`) y pega el enlace de tu video.
+Entrena un MLP en JavaScript con validación cruzada de 5 pliegues y dibuja exactitud y pérdida (media ± desviación entre pliegues). Acepta cualquier CSV numérico con la columna `Clase` (1–10) al final, p. ej. `dataset_reducido.csv`. El botón *Comparar Fase 2 y Fase 4* entrena sin Longitud con todas las características y con las reducidas por correlación. Es una demostración: las cifras oficiales son las de Python y pueden diferir unos puntos.
 
-## Nota sobre los datos
-
-El dataset se reconstruyó del PDF exportado de Google Sheets (200 registros × 30 características + clase). Como verificación, el árbol de decisión con todas las características reproduce el ~83 % del artículo.
+**Video:** pega el enlace en `index.html` (busca `id="vid"`).
